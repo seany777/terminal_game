@@ -34,3 +34,12 @@ how to draw finale
 3.올려쓰기
 4.이차원으로 변형후 출력
 5.거리배열 초기화
+
+
+굉장히 쩌?는 생각
+각 박스: 중심이 (a,b)일때 박스의 식을 max(abs(sin(a)x-cos(a)y),abs(cos(a)x+sin(a)y))=0.5 **식은 gpt 도움
+-glgl
+
+
+결론: ray casting the goat
+

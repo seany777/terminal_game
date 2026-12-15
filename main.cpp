@@ -7,8 +7,9 @@
 #include<fstream>
 #include<sstream>
 #include<vector>
-
-#define speed 0.2
+#include<queue>
+#include<time.h>
+#define speed 0.1
 
 
 using namespace std;
@@ -30,15 +31,22 @@ typedef struct elementinfo{
 }elementinfo;
 
 
-CHAR_INFO buffer[200][600]{};
-float buffer_dis[600];
+CHAR_INFO buffer[100][300]{};
+float buffer_dis[300];
 DWORD written;//trash
 
 
 vector<elementinfo> elements;
 float player_x,player_y;
 float sight=0;//0~360,11.25 도 씩 증가
-BOOL ifw=false,ifa=false,ifd=false,ifs=false,ifleft=false,ifright=false,ifup=false;
+BOOL ifw=false,ifa=false,ifd=false,ifs=false,ifleft=false,ifright=false,ifup=false,ifturn=false;
+
+typedef struct dvector{
+    float x,y;
+}dvector;
+vector<dvector> x_ax_vec;
+vector<dvector> y_ax_vec;
+
 
 
 int setTerminal();
@@ -83,22 +91,24 @@ int main(){
 int mainplay(string room,int num){
 
     //background process+ 기본 유니코드 넣기;
-    for(int i=0;i<200;i++){
-        for(int j=0;j<600;j++){
+    /*
+    for(int i=0;i<100;i++){
+        for(int j=0;j<300;j++){
             buffer[i][j].Char.UnicodeChar=L'\u2588';
             buffer[i][j].Attributes=12;
         }
     }
-    for(int i=0;i<600;i++){
+    for(int i=0;i<300;i++){
         buffer_dis[i]=0;
     }
     WriteConsoleOutputW(console,&buffer[0][0],buf_size,start,&area);
+    */
     
     //get elements
     string path=".\\map\\"+room+".txt";
     ifstream file(path);
-    string roominfo[12];
-    for(int i=1;i<=11;i++){
+    string roominfo[18];
+    for(int i=1;i<=17;i++){
         getline(file,roominfo[i]);
     }
     string message;
@@ -122,22 +132,9 @@ int mainplay(string room,int num){
     player_x=2;
     player_y=6;
     sight=0;
-    //sight 은 맵 파일의 배열에서 플레이어를 원점으로 둔 그래프에서 계산
-
-    //render screen
-    //거리 계산 식
-    //fov=60*
-    //pixel의 각: |300-x|/5
-    //최대 랜더 거리: 6 (시야)
-    //
-    //최대 랜더 거리부터 오브젝트 체크 및 버퍼에 그리기 반복->출력
-    //히히 오줌발싸
-    //랜더거리 계산: 한 오브당 약 3 색깔 사용
-    //거리별로 -1, 거리 당 같은 색
-    //렌더:8,
-    //각 오브젝트의 크기: 
 while(1){
     //event tick
+    clock_t start_tick=clock();
     //remove input and prev screen
     ifw=false;
     ifa=false;
@@ -146,7 +143,7 @@ while(1){
     ifleft=false;
     ifright=false;
     ifup=false;
-    for(int i=0;i<600;i++){
+    for(int i=0;i<300;i++){
         buffer_dis[i]=420.0f;
     }
     //get input
@@ -173,11 +170,15 @@ while(1){
     }
     
     //apply movement
-    if(ifleft){
-        sight+=11.25;
+    if(ifleft && !ifturn){
+        sight+=22.5;
+        ifturn=true;
     }
-    if(ifright){
-        sight-=11.25;
+    else if(ifright && !ifturn){
+        sight-=22.5;
+        ifturn=true;
+    }else{
+        ifturn=false;
     }
     sight=fmod(sight,360);
     if(sight<0){
@@ -192,7 +193,7 @@ while(1){
     if(ifw){
         player_x+=coss;
         player_y+=sins;
-        if(roominfo[int(player_x)][int(player_y)]==1){
+        if(roominfo[int(player_x)][int(player_y)]=='1'){
             player_x-=coss;
             player_y-=sins;
         }
@@ -200,7 +201,7 @@ while(1){
     if(ifa){
         player_x-=sins;
         player_y+=coss;
-        if(roominfo[int(player_x)][int(player_y)]==1){
+        if(roominfo[int(player_x)][int(player_y)]=='1'){
             player_x+=sins;
             player_y-=coss;
         }
@@ -208,7 +209,7 @@ while(1){
     if(ifs){
         player_x-=coss;
         player_y-=sins;
-        if(roominfo[int(player_x)][int(player_y)]==1){
+        if(roominfo[int(player_x)][int(player_y)]=='1'){
             player_x+=coss;
             player_y+=sins;
         }
@@ -216,7 +217,7 @@ while(1){
     if(ifd){
         player_x+=sins;
         player_y-=coss;
-        if(roominfo[int(player_x)][int(player_y)]==1){
+        if(roominfo[int(player_x)][int(player_y)]=='1'){
             player_x-=sins;
             player_y+=coss;
         }
@@ -235,36 +236,88 @@ if(elements[i].type==1){
 }
 }
     //check flag
-    if(int(player_x)==17 && int(player_y)==6){
+    if(int(player_x)==17 && int(player_y)==6 && 1==0){
         break;
     }
 
+
+    printf("%f, %f\n",player_x,player_y);
+    printf("%f",sight);
+    gotoxy(0,0);
     //render screen(hardest)
     //how to render
-    //explore the sight and draw obst
+    //check memo
+    //i love 3d yey
     
-     //시야 범위 측정
-    float leftsight=sight+60;
-    float rightsight=sight-60;
+    //gijun line
+    //float a,b,x;
+    //y=ax+b
+    //generate hamsu
+    //y=a(x-px)+py   y=ax-apx+py
+    //a=tan((sight+90)*3.14159265f/180.0f);     //sight=0?
+    //b=-a*(player_x)+player_y;
+    //0<=sight<360
 
-    float lsrad=leftsight*3.14159265f/180.0f;
-    float rsrad=rightsight*3.14159265f/180.0f;
-
-    float cosls=cos(lsrad);
-    float sinls=sin(lsrad);
-
-    float cosrs=cos(rsrad);
-    float sinrs=sin(rsrad);
-
-    float ltarget_x=player_x+cosls*6;
-    float ltarget_y=player_y+sinls*6;
-
-    float rtarget_x=player_x+cosrs*6;
-    float rtarget_y=player_y+sinrs*6;
-    
-    for(){
-
+    //lets use raycasting!
+    //x_ax_vec, y_ax_vec
+    //<dvector>
+    //75 37,37,1
+    //4칸에 1개
+    clock_t cur_tick=clock();
+    if(cur_tick-start_tick<=33){
+        Sleep(33-cur_tick+start_tick);
     }
+    continue;
+    for(int i=-37;i<=37;i++){
+        float tar_sight=sight+i;
+        //build x_ax_vec
+        tar_sight=max(tar_sight,0.0f);
+        tar_sight=min(tar_sight,360.0f);
+
+        float xincway,yincway;//-1 or 1
+        dvector raystart;
+
+        if(tar_sight>0 && tar_sight<90){
+            xincway=1;
+            yincway=1;
+            raystart.x=int(player_x);
+
+        }else if(tar_sight>90 && tar_sight<180){
+            xincway=-1;
+            yincway=1;
+        }else if(tar_sight>180 && tar_sight<270){
+            xincway=-1;
+            yincway=-1;
+        }else if(tar_sight>270 && tar_sight<360){
+            xincway=1;
+            yincway=-1;
+        }else if(tar_sight==0 || tar_sight==360){
+            xincway=1;
+            yincway=0;
+        }else if(tar_sight==90){
+            xincway=0;
+            yincway=1;
+        }else if(tar_sight==180){
+            xincway=-1;
+            yincway=0;
+        }else if(tar_sight==270){
+            xincway=0;
+            yincway=-1;
+        }
+
+        //for(int j=)
+        
+    }
+
+
+
+
+
+
+
+    //dis:0~17   120칸
+    //*12: 0~204
+
 
 
 
