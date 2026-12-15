@@ -46,6 +46,7 @@ typedef struct dvector{
 }dvector;
 vector<dvector> x_ax_vec;
 vector<dvector> y_ax_vec;
+vector<dvector> ax_vec;
 
 
 
@@ -267,7 +268,8 @@ if(elements[i].type==1){
     if(cur_tick-start_tick<=33){
         Sleep(33-cur_tick+start_tick);
     }
-    continue;
+    //continue;
+    int sightlimit=8;
     for(int i=-37;i<=37;i++){
         float tar_sight=sight+i;
         //build x_ax_vec
@@ -276,12 +278,12 @@ if(elements[i].type==1){
 
         float xincway,yincway;//-1 or 1
         dvector raystart;
-
+        bool ifset=false;
         if(tar_sight>0 && tar_sight<90){
             xincway=1;
             yincway=1;
-            raystart.x=int(player_x);
-
+            raystart.x=-1*(-1*player_x);
+            raystart.y=-1*(-1*player_y);
         }else if(tar_sight>90 && tar_sight<180){
             xincway=-1;
             yincway=1;
@@ -294,18 +296,49 @@ if(elements[i].type==1){
         }else if(tar_sight==0 || tar_sight==360){
             xincway=1;
             yincway=0;
+            ifset=true;
+            raystart.y=player_y;
+            raystart.x=-1*(-1*int(player_x));
+            for(int j=0;j<=sightlimit;j++){
+                ax_vec.push_back(dvector{raystart.x+j,raystart.y});
+            }
         }else if(tar_sight==90){
             xincway=0;
             yincway=1;
+            ifset=true;
+            raystart.x=player_x;
+            raystart.y=-1*(-1*int(player_y));
+            for(int j=0;j<=sightlimit;j++){
+                ax_vec.push_back(dvector{raystart.x,raystart.y+j});
+            }
         }else if(tar_sight==180){
             xincway=-1;
             yincway=0;
+            ifset=true;
+            raystart.y=player_y;
+            raystart.x=int(player_x)-1;
+            for(int j=0;j<=sightlimit;j++){
+                ax_vec.push_back(dvector{raystart.x-j,raystart.y});
+            }
         }else if(tar_sight==270){
             xincway=0;
             yincway=-1;
+            ifset=true;
+            raystart.x=player_x;
+            raystart.y=int(player_y)-1;
+            for(int j=0;j<=sightlimit;j++){
+                ax_vec.push_back(dvector{raystart.x,raystart.y-j});
+            }
         }
 
-        //for(int j=)
+
+        if(!ifset){
+            //x_ax_vec,y_ax_vec
+            for(int j=0;j<=sightlimit;j++){
+                x_ax_vec.push_back(dvector{ratstart.})
+            }
+        }
+        
         
     }
 
