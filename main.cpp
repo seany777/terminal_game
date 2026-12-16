@@ -7,7 +7,7 @@
 #include<fstream>
 #include<sstream>
 #include<vector>
-#include<queue>
+#include<deque>
 #include<time.h>
 #define speed 0.1
 
@@ -43,12 +43,20 @@ BOOL ifw=false,ifa=false,ifd=false,ifs=false,ifleft=false,ifright=false,ifup=fal
 
 typedef struct dvector{
     float x,y;
+    dvector(float _x, float _y):x(_x),y(_y){}
+    dvector(){x=0;y=0;}
 }dvector;
-vector<dvector> x_ax_vec;
-vector<dvector> y_ax_vec;
+deque<dvector> x_ax_vec;
+deque<dvector> y_ax_vec;
 vector<dvector> ax_vec;
 
-
+float get_dist(dvector tar, dvector cur,int mod=1){
+    if(mod==1){
+        return sqrt((tar.x-cur.x)*(tar.x-cur.x)+(tar.y-cur.y)*(tar.y-cur.y));
+    }else{
+        return (tar.x-cur.x)*(tar.x-cur.x)+(tar.y-cur.y)*(tar.y-cur.y);
+    }
+}
 
 int setTerminal();
 void setPalette();
@@ -269,6 +277,7 @@ if(elements[i].type==1){
         Sleep(33-cur_tick+start_tick);
     }
     //continue;
+    dvector player_loc={player_x,player_y};
     int sightlimit=8;
     for(int i=-37;i<=37;i++){
         float tar_sight=sight+i;
@@ -333,9 +342,43 @@ if(elements[i].type==1){
 
 
         if(!ifset){
+            float a,b,x;
+            //y=ax+b
+            //generate hamsu
+            //y=a(x-px)+py   y=ax-apx+py
+            //x-b=ay
+            a=tan((tar_sight)*3.14159265f/180.0f);     //sight=0?
+            b=-a*(player_x)+player_y;
             //x_ax_vec,y_ax_vec
             for(int j=0;j<=sightlimit;j++){
-                x_ax_vec.push_back(dvector{ratstart.})
+                x_ax_vec.push_back(dvector{raystart.x+j*xincway,a*(raystart.x+j*xincway)+b});
+                y_ax_vec.push_back(dvector{(raystart.y+j*yincway-b)/a,raystart.y+j*yincway});
+            }
+            while(!x_ax_vec.empty() || !y_ax_vec.empty()){
+                if(x_ax_vec.empty()){
+                    ax_vec.insert(ax_vec.end(),x_ax_vec.begin(),x_ax_vec.end());
+                }else if(y_ax_vec.empty()){
+                    ax_vec.insert(ax_vec.end(),y_ax_vec.begin(),y_ax_vec.end());
+                }
+                float whichqueue=get_dist(x_ax_vec.front(),player_loc,0)-get_dist(y_ax_vec.front(),player_loc,0);
+                if(whichqueue>0){
+                    ax_vec.push_back(x_ax_vec.front());
+                    x_ax_vec.pop_front();
+                }else if(whichqueue<0){
+                    ax_vec.push_back(y_ax_vec.front());
+                    y_ax_vec.pop_front();
+                }else if(whichqueue==0){
+                    ax_vec.push_back(x_ax_vec.front());
+                    x_ax_vec.pop_front();
+                    y_ax_vec.pop_front();
+                }
+            }
+            for(int j=0;j<size(ax_vec);j++){
+                dvector cur_chk=ax_vec[j];
+                if(roominfo[int(cur_chk.x)][int(cur_chk.y)]=='1'){
+                    //todo
+                    break;
+                }
             }
         }
         
