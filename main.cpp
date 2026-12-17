@@ -18,9 +18,9 @@ CONSOLE_FONT_INFOEX font{};
 CONSOLE_SCREEN_BUFFER_INFOEX screen{};
 //print element
 SMALL_RECT area{
-    0,0,599,199
+    0,0,299,99
 };
-COORD buf_size{600,200};
+COORD buf_size{300,100};
 COORD start{0,0};
 
 
@@ -43,7 +43,9 @@ BOOL ifw=false,ifa=false,ifd=false,ifs=false,ifleft=false,ifright=false,ifup=fal
 
 typedef struct dvector{
     float x,y;
+    bool axis=true;
     dvector(float _x, float _y):x(_x),y(_y){}
+    dvector(float _x, float _y,bool _axis):x(_x),y(_y),axis(_axis){}
     dvector(){x=0;y=0;}
 }dvector;
 deque<dvector> x_ax_vec;
@@ -180,11 +182,11 @@ while(1){
     
     //apply movement
     if(ifleft && !ifturn){
-        sight+=22.5;
+        sight-=22.5;
         ifturn=true;
     }
     else if(ifright && !ifturn){
-        sight-=22.5;
+        sight+=22.5;
         ifturn=true;
     }else{
         ifturn=false;
@@ -202,39 +204,39 @@ while(1){
     if(ifw){
         player_x+=coss;
         player_y+=sins;
-        if(roominfo[int(player_x)][int(player_y)]=='1'){
+        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
             player_x-=coss;
             player_y-=sins;
         }
     }
     if(ifa){
-        player_x-=sins;
-        player_y+=coss;
-        if(roominfo[int(player_x)][int(player_y)]=='1'){
-            player_x+=sins;
-            player_y-=coss;
+        player_x+=sins;
+        player_y-=coss;
+        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
+            player_x-=sins;
+            player_y+=coss;
         }
     }
     if(ifs){
         player_x-=coss;
         player_y-=sins;
-        if(roominfo[int(player_x)][int(player_y)]=='1'){
+        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
             player_x+=coss;
             player_y+=sins;
         }
     }
     if(ifd){
-        player_x+=sins;
-        player_y-=coss;
-        if(roominfo[int(player_x)][int(player_y)]=='1'){
-            player_x-=sins;
-            player_y+=coss;
+        player_x-=sins;
+        player_y+=coss;
+        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
+            player_x+=sins;
+            player_y-=coss;
         }
     }
     //i love math!
     //apply element info
 for(int i=0;i<element_n;i++){
-if(elements[i].type==1){
+    if(elements[i].type==1){
         //to do
 }else if(elements[i].type==2){
     if(elements[i].x==int(player_x) && elements[i].y==int(player_y)){
@@ -250,9 +252,9 @@ if(elements[i].type==1){
     }
 
 
-    printf("%f, %f\n",player_x,player_y);
-    printf("%f",sight);
-    gotoxy(0,0);
+    //printf("%f, %f\n",player_x,player_y);
+    //printf("%f",sight);
+    //gotoxy(0,0);
     //render screen(hardest)
     //how to render
     //check memo
@@ -282,8 +284,11 @@ if(elements[i].type==1){
     for(int i=-37;i<=37;i++){
         float tar_sight=sight+i;
         //build x_ax_vec
-        tar_sight=max(tar_sight,0.0f);
-        tar_sight=min(tar_sight,360.0f);
+        if(tar_sight<0){
+            tar_sight+=360.0f;
+        }else if(tar_sight>360){
+            tar_sight-=360.0f;
+        }
 
         float xincway,yincway;//-1 or 1
         dvector raystart;
@@ -291,52 +296,58 @@ if(elements[i].type==1){
         if(tar_sight>0 && tar_sight<90){
             xincway=1;
             yincway=1;
-            raystart.x=-1*(-1*player_x);
-            raystart.y=-1*(-1*player_y);
+            raystart.x=floor(player_x)+1;
+            raystart.y=floor(player_y)+1;
         }else if(tar_sight>90 && tar_sight<180){
             xincway=-1;
             yincway=1;
+            raystart.y=floor(player_y)+1;
+            raystart.x=floor(player_x);
         }else if(tar_sight>180 && tar_sight<270){
             xincway=-1;
             yincway=-1;
+            raystart.y=floor(player_y);
+            raystart.x=floor(player_x);
         }else if(tar_sight>270 && tar_sight<360){
             xincway=1;
             yincway=-1;
+            raystart.y=floor(player_y);
+            raystart.x=floor(player_x)+1;
         }else if(tar_sight==0 || tar_sight==360){
             xincway=1;
             yincway=0;
             ifset=true;
             raystart.y=player_y;
-            raystart.x=-1*(-1*int(player_x));
+            raystart.x=floor(player_x)+1;
             for(int j=0;j<=sightlimit;j++){
-                ax_vec.push_back(dvector{raystart.x+j,raystart.y});
+                ax_vec.push_back(dvector{raystart.x+j,raystart.y,true});
             }
         }else if(tar_sight==90){
             xincway=0;
             yincway=1;
             ifset=true;
             raystart.x=player_x;
-            raystart.y=-1*(-1*int(player_y));
+            raystart.y=floor(player_y)+1;
             for(int j=0;j<=sightlimit;j++){
-                ax_vec.push_back(dvector{raystart.x,raystart.y+j});
+                ax_vec.push_back(dvector{raystart.x,raystart.y+j,false});
             }
         }else if(tar_sight==180){
             xincway=-1;
             yincway=0;
             ifset=true;
             raystart.y=player_y;
-            raystart.x=int(player_x)-1;
+            raystart.x=floor(player_x);
             for(int j=0;j<=sightlimit;j++){
-                ax_vec.push_back(dvector{raystart.x-j,raystart.y});
+                ax_vec.push_back(dvector{raystart.x-j,raystart.y,true});
             }
         }else if(tar_sight==270){
             xincway=0;
             yincway=-1;
             ifset=true;
             raystart.x=player_x;
-            raystart.y=int(player_y)-1;
+            raystart.y=floor(player_y);
             for(int j=0;j<=sightlimit;j++){
-                ax_vec.push_back(dvector{raystart.x,raystart.y-j});
+                ax_vec.push_back(dvector{raystart.x,raystart.y-j,false});
             }
         }
 
@@ -351,57 +362,127 @@ if(elements[i].type==1){
             b=-a*(player_x)+player_y;
             //x_ax_vec,y_ax_vec
             for(int j=0;j<=sightlimit;j++){
-                x_ax_vec.push_back(dvector{raystart.x+j*xincway,a*(raystart.x+j*xincway)+b});
-                y_ax_vec.push_back(dvector{(raystart.y+j*yincway-b)/a,raystart.y+j*yincway});
+                x_ax_vec.push_back(dvector{raystart.x+j*xincway,a*(raystart.x+j*xincway)+b,true});
+                y_ax_vec.push_back(dvector{(raystart.y+j*yincway-b)/a,raystart.y+j*yincway,false});
             }
             while(!x_ax_vec.empty() || !y_ax_vec.empty()){
                 if(x_ax_vec.empty()){
                     ax_vec.insert(ax_vec.end(),x_ax_vec.begin(),x_ax_vec.end());
+                    break;
                 }else if(y_ax_vec.empty()){
                     ax_vec.insert(ax_vec.end(),y_ax_vec.begin(),y_ax_vec.end());
+                    break;
                 }
                 float whichqueue=get_dist(x_ax_vec.front(),player_loc,0)-get_dist(y_ax_vec.front(),player_loc,0);
-                if(whichqueue>0){
+                if(whichqueue<0){
                     ax_vec.push_back(x_ax_vec.front());
                     x_ax_vec.pop_front();
-                }else if(whichqueue<0){
+                }else if(whichqueue>0){
                     ax_vec.push_back(y_ax_vec.front());
                     y_ax_vec.pop_front();
                 }else if(whichqueue==0){
                     ax_vec.push_back(x_ax_vec.front());
                     x_ax_vec.pop_front();
                     y_ax_vec.pop_front();
-                }
-            }
-            for(int j=0;j<size(ax_vec);j++){
-                dvector cur_chk=ax_vec[j];
-                if(roominfo[int(cur_chk.x)][int(cur_chk.y)]=='1'){
-                    //todo
+                }else{
+                    system("cls");
+                    printf("Nan error occured. please move a little bit.");
                     break;
                 }
             }
+            
         }
-        
-        
+        for(int j=0;j<size(ax_vec);j++){
+            dvector cur_chk=ax_vec[j];
+            int check_x=floor(cur_chk.x),check_y=floor(cur_chk.y);
+            if(cur_chk.axis && xincway<0){
+                check_x--;
+            }
+            if(!cur_chk.axis && yincway<0){
+                check_y--;
+            }
+            if(check_x<1 || check_x>17 || check_y<1 || check_y>11){
+                break;
+            }
+            if(roominfo[check_x][check_y]=='1'){
+                float buf_dis=get_dist(player_loc,cur_chk)*cos(i*3.14159265f/180.0f);
+                buffer_dis[4*(i+37)+3]=buf_dis;
+                buffer_dis[4*(i+37)+2]=buf_dis;
+                buffer_dis[4*(i+37)+1]=buf_dis;
+                buffer_dis[4*(i+37)]=buf_dis;
+                //i -37~37
+                //-37  -> 0,1      2*(i+37)+1
+                break;
+            }
+        }
+        ax_vec.clear();
+        x_ax_vec.clear();
+        y_ax_vec.clear();
+    }
+    //flatten
+    //buffer[100][300]
+    //attribute: 0~12
+    for(int i=0;i<300;i++){
+        for(int j=50-min(48-int(buffer_dis[i]),48);j<=50+min(48-int(buffer_dis[i]),48);j++){
+            buffer[j][i].Char.UnicodeChar=L'\u2588';
+            buffer[j][i].Attributes=12-min(int(buffer_dis[i]),144);
+        }
     }
 
 
 
 
-
-
-
-    //dis:0~17   120칸
-    //*12: 0~204
-
-
-
-
     //add overlay
+    //1~17/1~11->34,22
+    for(int i=1;i<=17;i++){
+        for(int j=1;j<=11;j++){
+            if(roominfo[i][j]=='1'){
+                buffer[70+2*(j-1)][250+2*(i-1)].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)][250+2*(i-1)].Attributes=0;
+                buffer[70+2*(j-1)+1][250+2*(i-1)].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)+1][250+2*(i-1)].Attributes=0;
+                buffer[70+2*(j-1)][250+2*(i-1)+1].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)][250+2*(i-1)+1].Attributes=0;
+                buffer[70+2*(j-1)+1][250+2*(i-1)+1].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)+1][250+2*(i-1)+1].Attributes=0;
+            }else{
+                buffer[70+2*(j-1)][250+2*(i-1)].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)][250+2*(i-1)].Attributes=12;
+                buffer[70+2*(j-1)+1][250+2*(i-1)].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)+1][250+2*(i-1)].Attributes=12;
+                buffer[70+2*(j-1)][250+2*(i-1)+1].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)][250+2*(i-1)+1].Attributes=12;
+                buffer[70+2*(j-1)+1][250+2*(i-1)+1].Char.UnicodeChar=L'\u2588';
+                buffer[70+2*(j-1)+1][250+2*(i-1)+1].Attributes=12;
+            }
+        }
+    }
+    //17,6
+    buffer[80][282].Char.UnicodeChar=L'\u2588';
+    buffer[80][282].Attributes=14;
+    buffer[80][283].Char.UnicodeChar=L'\u2588';
+    buffer[80][283].Attributes=14;
+    buffer[81][282].Char.UnicodeChar=L'\u2588';
+    buffer[81][282].Attributes=14;
+    buffer[81][283].Char.UnicodeChar=L'\u2588';
+    buffer[81][283].Attributes=14;
+    //
+    buffer[70+2*(int(player_y)-1)][250+2*(int(player_x-1))].Char.UnicodeChar=L'\u2588';
+    buffer[70+2*(int(player_y)-1)][250+2*(int(player_x-1))].Attributes=15;
+    buffer[70+2*(int(player_y)-1)+1][250+2*(int(player_x-1))].Char.UnicodeChar=L'\u2588';
+    buffer[70+2*(int(player_y)-1)+1][250+2*(int(player_x-1))].Attributes=15;
+    buffer[70+2*(int(player_y)-1)][250+2*(int(player_x-1))+1].Char.UnicodeChar=L'\u2588';
+    buffer[70+2*(int(player_y)-1)][250+2*(int(player_x-1))+1].Attributes=15;
+    buffer[70+2*(int(player_y)-1)+1][250+2*(int(player_x-1))+1].Char.UnicodeChar=L'\u2588';
+    buffer[70+2*(int(player_y)-1)+1][250+2*(int(player_x-1))+1].Attributes=15;
 
 
     //print screen
+    //system("cls");
     WriteConsoleOutputW(console,&buffer[0][0],buf_size,start,&area);
+    //printf("%f, %f/ %f",player_x,player_y,sight);
+    //clear
+    memset(buffer,0,sizeof(buffer));
 }    
 //end of event tick
     return 0;
