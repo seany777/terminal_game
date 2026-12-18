@@ -63,7 +63,7 @@ float get_dist(dvector tar, dvector cur,int mod=1){
 int setTerminal();
 void setPalette();
 int mainmenu();
-int mainplay(string room,int num);
+int mainplay(int num);
 void gotoxy(SHORT x,SHORT y){
     BOOL yar=SetConsoleCursorPosition(console, COORD{x, y});
     return;
@@ -96,10 +96,10 @@ int main(){
     setTerminal();
     setPalette();
     //game
-    mainplay("start",0);
+    mainplay(0);
     
 }
-int mainplay(string room,int num){
+int mainplay(int num){
 
     //background process+ 기본 유니코드 넣기;
     /*
@@ -116,6 +116,8 @@ int mainplay(string room,int num){
     */
     
     //get elements
+    string room;
+    room=to_string(num);
     string path=".\\map\\"+room+".txt";
     ifstream file(path);
     string roominfo[18];
@@ -126,17 +128,6 @@ int mainplay(string room,int num){
     getline(file,message);
     if(message!="message undefined"){
         printlog("notification",message);
-    }
-    string n_string;
-    getline(file,n_string);
-    int element_n;
-    element_n=stoi(n_string);
-    for(int i=0;i<element_n;i++){   
-        elements.push_back({0,0,0,"unheld"});
-        string inputline;
-        getline(file,inputline);
-        istringstream elementline(inputline);
-        elementline>>elements[element_n].x>>elements[element_n].y>>elements[element_n].type;
     }
 
     //set variables
@@ -204,7 +195,7 @@ while(1){
     if(ifw){
         player_x+=coss;
         player_y+=sins;
-        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
+        if(player_x>=1 && player_x<=16 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1' || (int(player_x)==17 && int(player_y)!=6)){
             player_x-=coss;
             player_y-=sins;
         }
@@ -212,7 +203,7 @@ while(1){
     if(ifa){
         player_x+=sins;
         player_y-=coss;
-        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
+        if(player_x>=1 && player_x<=16 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1' || (int(player_x)==17 && int(player_y)!=6)){
             player_x-=sins;
             player_y+=coss;
         }
@@ -220,7 +211,7 @@ while(1){
     if(ifs){
         player_x-=coss;
         player_y-=sins;
-        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
+        if(player_x>=1 && player_x<=16 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1' || (int(player_x)==17 && int(player_y)!=6)){
             player_x+=coss;
             player_y+=sins;
         }
@@ -228,27 +219,18 @@ while(1){
     if(ifd){
         player_x-=sins;
         player_y+=coss;
-        if(player_x>=1 && player_x<=17 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1'){
+        if(player_x>=1 && player_x<=16 && player_y>=1 && player_y<=11 && roominfo[int(player_x)][int(player_y)]=='1' || (int(player_x)==17 && int(player_y)!=6)){
             player_x+=sins;
             player_y-=coss;
         }
     }
     //i love math!
     //apply element info
-for(int i=0;i<element_n;i++){
-    if(elements[i].type==1){
-        //to do
-}else if(elements[i].type==2){
-    if(elements[i].x==int(player_x) && elements[i].y==int(player_y)){
-        elements[i].state="held";
-        elements[i].x=-1;
-        elements[i].y=-1;
-    }
-}
-}
+
     //check flag
-    if(int(player_x)==17 && int(player_y)==6 && 1==0){
-        break;
+    if(int(player_x)==17 && int(player_y)==6){
+        mainplay(num+1);
+        return 0;
     }
 
 
@@ -359,11 +341,11 @@ for(int i=0;i<element_n;i++){
             //y=a(x-px)+py   y=ax-apx+py
             //x-b=ay
             a=tan((tar_sight)*3.14159265f/180.0f);     //sight=0?
-            b=-a*(player_x)+player_y;
+            //b=-a*(player_x)+player_y;
             //x_ax_vec,y_ax_vec
             for(int j=0;j<=sightlimit;j++){
-                x_ax_vec.push_back(dvector{raystart.x+j*xincway,a*(raystart.x+j*xincway)+b,true});
-                y_ax_vec.push_back(dvector{(raystart.y+j*yincway-b)/a,raystart.y+j*yincway,false});
+                x_ax_vec.push_back(dvector{raystart.x+j*xincway,a*(raystart.x+j*xincway-player_x)+player_y,true});
+                y_ax_vec.push_back(dvector{(raystart.y+j*yincway-player_y)/a+player_x,raystart.y+j*yincway,false});
             }
             while(!x_ax_vec.empty() || !y_ax_vec.empty()){
                 if(x_ax_vec.empty()){
@@ -422,15 +404,12 @@ for(int i=0;i<element_n;i++){
     //flatten
     //buffer[100][300]
     //attribute: 0~12
-    for(int i=0;i<300;i++){
-        for(int j=50-min(48-int(buffer_dis[i]),48);j<=50+min(48-int(buffer_dis[i]),48);j++){
+    for(int i=0;i<300;i++){//48*4=192
+        for(int j=50-min(192-int(buffer_dis[i]*4),192)/4;j<=50+min(192-int(buffer_dis[i]*4),192)/4;j++){
             buffer[j][i].Char.UnicodeChar=L'\u2588';
             buffer[j][i].Attributes=12-min(int(buffer_dis[i]),144);
         }
     }
-
-
-
 
     //add overlay
     //1~17/1~11->34,22
@@ -588,3 +567,8 @@ int mainmenu(){
     }
 }
 //the end
+/*
+    **
+    **
+
+*/
