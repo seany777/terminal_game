@@ -582,7 +582,19 @@ int endscreen(){
 }
 //the end
 /*
-    **
-    **
+    
+    
 
-*/
+
+
+why there is a space?
+because we're in the space
+
+
+
+
+
+
+
+
+600!*/
