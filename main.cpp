@@ -410,7 +410,7 @@ while(1){
     //buffer[100][300]
     //attribute: 0~12
     for(int i=0;i<300;i++){//48*4=192
-        for(int j=50-min(192-int(buffer_dis[i]*4),192)/4;j<=50+min(192-int(buffer_dis[i]*4),192)/4;j++){
+        for(int j=50-min(192-int(buffer_dis[i]*8),192)/4;j<=50+min(192-int(buffer_dis[i]*8),192)/4;j++){
             buffer[j][i].Char.UnicodeChar=L'\u2588';
             buffer[j][i].Attributes=12-min(int(buffer_dis[i]),144);
         }
