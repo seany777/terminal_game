@@ -1,7 +1,7 @@
 about elements
 x y type
 
-type info
+type info //deleted;;;
 1->enemy(movable)
 2->key(collect)
 

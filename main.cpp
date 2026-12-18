@@ -64,6 +64,7 @@ int setTerminal();
 void setPalette();
 int mainmenu();
 int mainplay(int num);
+int endscreen();
 void gotoxy(SHORT x,SHORT y){
     BOOL yar=SetConsoleCursorPosition(console, COORD{x, y});
     return;
@@ -229,6 +230,10 @@ while(1){
 
     //check flag
     if(int(player_x)==17 && int(player_y)==6){
+        if(num==10){
+            endscreen();
+            return 0;
+        }
         mainplay(num+1);
         return 0;
     }
@@ -499,7 +504,7 @@ void setPalette(){
         BYTE brightness=static_cast<BYTE>(i*255/13);
         screen.ColorTable[i]=RGB(brightness,brightness,brightness);
     }//12색
-    screen.ColorTable[13]=RGB(255,0,0);//red.for enemy
+    screen.ColorTable[13]=RGB(225,225, 0);//red.for line
     screen.ColorTable[14]=RGB(255,230,0);//yellow.for exit or key
     screen.ColorTable[15]=RGB(150,135,0);//dark yellow.for not-onsight key
     screen.srWindow.Right++;
@@ -565,6 +570,15 @@ int mainmenu(){
             return 0;
         }
     }
+}
+int endscreen(){
+    system("cls");
+    cout<<"congratulation! you escaped 10 rooms of maze!\n";
+    cout<<"press anything to go back";
+    int input;
+    input=_getch();
+    mainmenu();
+    return 0;
 }
 //the end
 /*
